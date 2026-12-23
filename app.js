@@ -430,7 +430,7 @@
           '<thead><tr><th scope="col">항목 (월)</th><th scope="col">2026년</th><th scope="col">2027년</th><th scope="col">2027 − 2026</th></tr></thead>' +
           '<tbody>' + rowsHtml + '</tbody>' +
         '</table></div>' +
-        '<p class="hint" style="margin-top:10px">배지: <span class="badge ok">확정</span> 법률·고시·의결 확정 · <span class="badge dec">결정</span> 위원회 의결(시행령 전) · <span class="badge est">추정</span> 미공표·미확정으로 2026년 값 유지</p>' +
+        '<p class="hint" style="margin-top:10px">배지: <span class="badge ok">확정</span> 법률·고시·의결 확정 · <span class="badge dec">결정</span> 위원회 의결(시행령 전) · <span class="badge est">가정</span> 미확정 인상안 미반영(2026 값 유지) · <span class="badge est">추정</span> 미공표로 2026 표·값 적용</p>' +
       '</div>' +
       '<div class="note-box">' +
         '<b>2027년 계산에 쓴 가정</b>' +
