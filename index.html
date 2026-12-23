@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#0E2350">
+<title>연말정산·2027 실수령액·카드 황금비율 계산기</title>
+<meta name="description" content="2026년 확정 요율과 2027년 예정 요율로 월 실수령액을 비교하고, 연말정산 예상 환급액과 신용카드 25% 문턱 이후 최적 결제 비율을 계산하는 무료 웹앱. 모든 계산은 내 브라우저에서만 처리됩니다.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="연말정산·2027 실수령액·카드 황금비율 계산기">
+<meta property="og:description" content="2026 vs 2027 월 실수령액 비교 · 연말정산 환급 시뮬레이터 · 카드 황금비율 계산기. 무료, 설치 없음, 입력값 서버 전송 없음.">
+<meta property="og:locale" content="ko_KR">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230E2350'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E%E2%82%A9%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<script src="data/simple-tax-table.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+<header class="hero">
+  <div class="wrap hero-inner">
+    <p class="eyebrow">무료 계산기 · 설치 없음 · <b>입력값은 서버로 전송되지 않습니다</b></p>
+    <h1>연말정산·2027 실수령액·<br class="only-mobile">카드 황금비율 계산기</h1>
+    <p class="hero-sub">2026년 확정 요율과 2027년 확정·예정 요율을 나란히 놓고 월 실수령액을 비교해요.<br class="only-desktop"> 연말정산 예상 환급액과 카드 25% 문턱 이후 최적의 결제 비율도 한 번에 계산합니다.</p>
+    <ul class="hero-chips" aria-label="기준 정보">
+      <li>기준일 <b>2026.12.23</b></li>
+      <li>2026년 요율 <b>확정</b> · 2027년 <b>확정/결정/추정 구분 표시</b></li>
+      <li>계산은 <b>이 브라우저 안에서만</b></li>
+    </ul>
+  </div>
+</header>
+
+<nav class="tabs-wrap" aria-label="계산기 선택">
+  <div class="wrap">
+    <div class="tabs" role="tablist" aria-label="계산기 탭">
+      <button class="tab active" id="tab-1" role="tab" aria-selected="true" aria-controls="panel-1" data-tab="1" type="button">
+        <span class="tab-num">1</span><span class="tab-label">2026 vs 2027<br class="only-mobile"> 월 실수령액</span>
+      </button>
+      <button class="tab" id="tab-2" role="tab" aria-selected="false" aria-controls="panel-2" data-tab="2" type="button" tabindex="-1">
+        <span class="tab-num">2</span><span class="tab-label">연말정산<br class="only-mobile"> 환급 시뮬레이터</span>
+      </button>
+      <button class="tab" id="tab-3" role="tab" aria-selected="false" aria-controls="panel-3" data-tab="3" type="button" tabindex="-1">
+        <span class="tab-num">3</span><span class="tab-label">카드<br class="only-mobile"> 황금비율 계산기</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<main id="main" class="wrap">
+
+  <!-- ===================== 탭 1 ===================== -->
+  <section class="panel" id="panel-1" role="tabpanel" aria-labelledby="tab-1">
+    <div class="layout">
+      <div class="card inputs">
+        <h2 class="card-title">내 연봉 정보</h2>
+        <div class="field">
+          <div class="field-head">
+            <label for="t1-salary">연봉 (세전)</label>
+            <div class="unit-toggle" role="group" aria-label="연봉 단위">
+              <button type="button" class="unit-btn active" id="t1-unit-man" data-unit="man" aria-pressed="true">만원</button>
+              <button type="button" class="unit-btn" id="t1-unit-won" data-unit="won" aria-pressed="false">원</button>
+            </div>
+          </div>
+          <div class="input-wrap">
+            <input id="t1-salary" type="text" inputmode="numeric" autocomplete="off" value="4,000" aria-describedby="t1-salary-hint">
+            <span class="suffix" id="t1-salary-suffix">만원</span>
+          </div>
+          <p class="hint" id="t1-salary-hint">= 40,000,000원 · 비과세 식대를 포함한 세전 연봉이에요.</p>
+        </div>
+        <div class="presets" id="t1-presets" aria-label="연봉 빠른 선택">
+          <button type="button" class="chip" data-annual="35000000">3,500만</button>
+          <button type="button" class="chip" data-annual="40000000">4,000만</button>
+          <button type="button" class="chip" data-annual="50000000">5,000만</button>
+          <button type="button" class="chip" data-annual="60000000">6,000만</button>
+          <button type="button" class="chip" data-annual="80000000">8,000만</button>
+        </div>
+        <div class="field">
+          <label for="t1-nontax">비과세 식대 (월)</label>
+          <div class="input-wrap">
+            <input id="t1-nontax" type="text" inputmode="numeric" autocomplete="off" value="200,000">
+            <span class="suffix">원</span>
+          </div>
+          <p class="hint">현행 소득세법상 월 20만원까지 비과세. 연봉에 <b>포함된</b> 금액으로 보고 과세 월급에서 뺍니다.</p>
+        </div>
+        <div class="field">
+          <label id="t1-dependents-label">부양가족 수 <small>(본인 포함)</small></label>
+          <div class="seg" id="t1-dependents" role="group" aria-labelledby="t1-dependents-label">
+            <button type="button" class="seg-btn active" data-v="1">1</button>
+            <button type="button" class="seg-btn" data-v="2">2</button>
+            <button type="button" class="seg-btn" data-v="3">3</button>
+            <button type="button" class="seg-btn" data-v="4">4</button>
+            <button type="button" class="seg-btn" data-v="5">5</button>
+          </div>
+          <p class="hint">간이세액표의 ‘공제대상가족 수’ 칸에 그대로 들어가요(본인·배우자 포함).</p>
+        </div>
+        <div class="field">
+          <label id="t1-children-label">20세 이하 자녀 수 <small>(선택)</small></label>
+          <div class="stepper" role="group" aria-labelledby="t1-children-label">
+            <button type="button" id="t1-child-minus" aria-label="자녀 수 줄이기">−</button>
+            <span id="t1-children-val" aria-live="polite">0명</span>
+            <button type="button" id="t1-child-plus" aria-label="자녀 수 늘리기">+</button>
+          </div>
+          <p class="hint">8세 이상 20세 이하 자녀로 가정해 간이세액표 자녀 세액공제(1명 20,830원)를 뺍니다.</p>
+        </div>
+        <p class="privacy-note">🔒 입력한 연봉·가족 정보는 어디에도 저장·전송되지 않아요.</p>
+      </div>
+
+      <div class="results" id="t1-results" aria-live="polite"></div>
+    </div>
+
+    <details class="card reverse" id="t1-reverse">
+      <summary>
+        <span class="summary-title">↔ 원하는 월 실수령액으로 세전 연봉 역산하기</span>
+        <span class="summary-sub">2026년 기준 · 월 실수령액을 넣으면 필요한 연봉을 찾아요</span>
+      </summary>
+      <div class="reverse-body">
+        <div class="field">
+          <label for="t1-target">원하는 월 실수령액</label>
+          <div class="input-wrap">
+            <input id="t1-target" type="text" inputmode="numeric" autocomplete="off" value="3,000,000">
+            <span class="suffix">원</span>
+          </div>
+          <p class="hint">위에서 고른 부양가족·자녀·식대 조건을 그대로 사용해요.</p>
+        </div>
+        <div id="t1-reverse-result" class="reverse-result" aria-live="polite"></div>
+      </div>
+    </details>
+
+    <aside class="tab-cta" aria-label="이 계산기와 함께 보면 좋은 자료">
+      <a class="cta-card" href="https://www.latpeed.com/products/BzIF7" target="_blank" rel="noopener">
+        <span class="cta-kicker">래피드 · AI 머니노트</span>
+        <b>N잡 부업 정산 &amp; 마진계산 올인원 엑셀 템플릿</b>
+        <span class="cta-sub">세금 예비비 시트 포함 5시트 · 17,000원 →</span>
+      </a>
+      <a class="cta-card" href="https://link.coupang.com/a/jGzh44Jw5Y" target="_blank" rel="noopener nofollow sponsored">
+        <span class="cta-kicker">쿠팡 파트너스</span>
+        <b>2단 접이식 노트북 거치대</b>
+        <span class="cta-sub">집에서 연말정산·가계부 정리할 때 →</span>
+      </a>
+      <p class="disclosure">이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    </aside>
+  </section>
+
+  <!-- ===================== 탭 2 ===================== -->
+  <section class="panel" id="panel-2" role="tabpanel" aria-labelledby="tab-2" hidden>
+    <div class="layout">
+      <div class="card inputs">
+        <h2 class="card-title">2026년 귀속 연말정산 입력</h2>
+        <div class="field">
+          <label for="t2-gross">총급여 (연, 세전)</label>
+          <div class="input-wrap">
+            <input id="t2-gross" type="text" inputmode="numeric" autocomplete="off" value="4,000">
+            <span class="suffix">만원</span>
+          </div>
+          <p class="hint" id="t2-gross-hint">= 40,000,000원 · 비과세를 뺀 연간 급여(총급여)예요.</p>
+        </div>
+        <div class="two-col">
+          <div class="field">
+            <label>부양가족 수 <small>(본인 포함)</small></label>
+            <div class="seg seg-sm" id="t2-dependents" role="group" aria-label="부양가족 수">
+              <button type="button" class="seg-btn active" data-v="1">1</button>
+              <button type="button" class="seg-btn" data-v="2">2</button>
+              <button type="button" class="seg-btn" data-v="3">3</button>
+              <button type="button" class="seg-btn" data-v="4">4</button>
+              <button type="button" class="seg-btn" data-v="5">5</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>20세 이하 자녀 수 <small>(선택)</small></label>
+            <div class="stepper stepper-sm" role="group" aria-label="자녀 수">
+              <button type="button" id="t2-child-minus" aria-label="자녀 수 줄이기">−</button>
+              <span id="t2-children-val">0명</span>
+              <button type="button" id="t2-child-plus" aria-label="자녀 수 늘리기">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="t2-prepaid">연 기납부 소득세 <small>(국세, 1년 치 원천징수 합계)</small></label>
+          <div class="input-wrap">
+            <input id="t2-prepaid" type="text" inputmode="numeric" autocomplete="off" value="1,015,440">
+            <span class="suffix">원</span>
+          </div>
+          <label class="checkline"><input type="checkbox" id="t2-prepaid-auto" checked> 간편 추정 사용 — 2026년 간이세액표로 월 소득세 × 12 자동 계산</label>
+          <p class="hint">지방소득세는 기납부액과 결정세액 모두 10%를 함께 붙여 비교해요.</p>
+        </div>
+
+        <fieldset class="group">
+          <legend>신용카드 등 사용액 <small>(연간)</small></legend>
+          <div class="field-row">
+            <div class="field"><label for="t2-credit">신용카드</label><div class="input-wrap sm"><input id="t2-credit" type="text" inputmode="numeric" value="1,500"><span class="suffix">만원</span></div></div>
+            <div class="field"><label for="t2-debit">체크·현금영수증</label><div class="input-wrap sm"><input id="t2-debit" type="text" inputmode="numeric" value="300"><span class="suffix">만원</span></div></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="t2-trad">전통시장</label><div class="input-wrap sm"><input id="t2-trad" type="text" inputmode="numeric" value="100"><span class="suffix">만원</span></div></div>
+            <div class="field"><label for="t2-transit">대중교통</label><div class="input-wrap sm"><input id="t2-transit" type="text" inputmode="numeric" value="100"><span class="suffix">만원</span></div></div>
+          </div>
+          <p class="hint">공제율: 신용 15% · 체크·현금 30% · 전통시장·대중교통 40%. 총급여의 25%를 넘긴 금액부터 공제돼요.</p>
+        </fieldset>
+
+        <div class="two-col">
+          <div class="field">
+            <label for="t2-pension">연금저축·IRP 납입액 <small>(연)</small></label>
+            <div class="input-wrap sm"><input id="t2-pension" type="text" inputmode="numeric" value="300"><span class="suffix">만원</span></div>
+            <p class="hint">합산 900만원 한도(연금저축 단독은 600만원).</p>
+          </div>
+          <div class="field">
+            <label for="t2-rent">월세 <small>(연간)</small></label>
+            <div class="input-wrap sm"><input id="t2-rent" type="text" inputmode="numeric" value="0"><span class="suffix">만원</span></div>
+            <label class="checkline"><input type="checkbox" id="t2-homeless"> 무주택 세대주 요건 충족</label>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="field">
+            <label for="t2-medical">의료비 <small>(연)</small></label>
+            <div class="input-wrap sm"><input id="t2-medical" type="text" inputmode="numeric" value="0"><span class="suffix">만원</span></div>
+            <p class="hint">총급여 3% 초과분 × 15%</p>
+          </div>
+          <div class="field">
+            <label for="t2-donation">기부금 <small>(연)</small></label>
+            <div class="input-wrap sm"><input id="t2-donation" type="text" inputmode="numeric" value="0"><span class="suffix">만원</span></div>
+            <p class="hint">1,000만원 이하 15% · 초과분 30%</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="results" id="t2-results" aria-live="polite"></div>
+    </div>
+
+    <section class="card checklist" id="t2-checklist" aria-labelledby="checklist-title">
+      <div class="checklist-head">
+        <div>
+          <h2 class="card-title" id="checklist-title">12월 31일 전 놓치기 쉬운 절세 체크리스트</h2>
+          <p class="hint">체크한 항목은 이 브라우저에만 저장돼요(localStorage). 서버로 보내지 않습니다.</p>
+        </div>
+        <div class="checklist-progress" aria-live="polite">
+          <span id="checklist-count">0 / 11</span>
+          <button type="button" class="link-btn" id="checklist-reset">모두 지우기</button>
+        </div>
+      </div>
+      <div class="progress"><div class="progress-bar" id="checklist-bar" style="width:0%"></div></div>
+      <ul class="checklist-list" id="checklist-list"></ul>
+    </section>
+
+    <aside class="tab-cta" aria-label="이 계산기와 함께 보면 좋은 자료">
+      <a class="cta-card" href="https://www.latpeed.com/products/7Svqd" target="_blank" rel="noopener">
+        <span class="cta-kicker">래피드 · AI 머니노트</span>
+        <b>복붙해서 바로 쓰는 AI 프롬프트 실전 팩 100선</b>
+        <span class="cta-sub">연말정산·재테크 정리에도 쓰는 프롬프트 100선 · 19,000원 →</span>
+      </a>
+      <a class="cta-card" href="https://link.coupang.com/a/jGzgmhISZw" target="_blank" rel="noopener nofollow sponsored">
+        <span class="cta-kicker">쿠팡 파트너스</span>
+        <b>2027 인덱스 탁상 캘린더</b>
+        <span class="cta-sub">연말정산·급여일 일정을 한눈에 →</span>
+      </a>
+      <p class="disclosure">이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    </aside>
+  </section>
+
+  <!-- ===================== 탭 3 ===================== -->
+  <section class="panel" id="panel-3" role="tabpanel" aria-labelledby="tab-3" hidden>
+    <div class="layout">
+      <div class="card inputs">
+        <h2 class="card-title">카드 사용 정보</h2>
+        <div class="field">
+          <label for="t3-gross">총급여 (연, 세전)</label>
+          <div class="input-wrap">
+            <input id="t3-gross" type="text" inputmode="numeric" autocomplete="off" value="4,000">
+            <span class="suffix">만원</span>
+          </div>
+          <p class="hint" id="t3-gross-hint">= 40,000,000원 · 25% 문턱 = 10,000,000원</p>
+        </div>
+        <div class="field">
+          <label for="t3-spend">월 평균 총 카드·현금 사용액</label>
+          <div class="input-wrap">
+            <input id="t3-spend" type="text" inputmode="numeric" autocomplete="off" value="200">
+            <span class="suffix">만원</span>
+          </div>
+          <p class="hint" id="t3-spend-hint">= 월 2,000,000원 · 연 24,000,000원</p>
+        </div>
+        <div class="field">
+          <div class="field-head">
+            <label for="t3-share">현재 신용카드 비중</label>
+            <output class="share-output" id="t3-share-out" for="t3-share">60%</output>
+          </div>
+          <input id="t3-share" type="range" min="0" max="100" step="5" value="60" class="range" aria-describedby="t3-share-hint">
+          <div class="range-scale"><span>0% 신용</span><span>100% 신용</span></div>
+          <p class="hint" id="t3-share-hint">나머지는 체크카드·현금영수증으로 쓴다고 가정해요.</p>
+        </div>
+        <p class="privacy-note">🔒 입력값은 서버로 전송되지 않고 브라우저에서만 계산돼요.</p>
+      </div>
+      <div class="results" id="t3-results" aria-live="polite"></div>
+    </div>
+
+    <aside class="tab-cta" aria-label="이 계산기와 함께 보면 좋은 자료">
+      <a class="cta-card" href="https://www.latpeed.com/products/BzIF7" target="_blank" rel="noopener">
+        <span class="cta-kicker">래피드 · AI 머니노트</span>
+        <b>N잡 부업 정산 &amp; 마진계산 올인원 엑셀 템플릿</b>
+        <span class="cta-sub">카드 지출·부업 수입까지 한 장부로 · 17,000원 →</span>
+      </a>
+      <a class="cta-card" href="https://link.coupang.com/a/jGzgmhISZw" target="_blank" rel="noopener nofollow sponsored">
+        <span class="cta-kicker">쿠팡 파트너스</span>
+        <b>2027 인덱스 탁상 캘린더</b>
+        <span class="cta-sub">카드 결제일·목표 저축일 관리 →</span>
+      </a>
+      <p class="disclosure">이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    </aside>
+  </section>
+
+  <!-- ===================== 수익화 영역 ===================== -->
+  <!-- [수익화 확장 · Google AdSense] 승인 전에는 광고 스크립트를 넣지 않습니다.
+       승인 후: ① 사이트 루트에 ads.txt 추가(게시자 ID) ② </body> 앞에 AdSense 스크립트 1개 추가
+       ③ 아래 주석 자리(결과 직후 · 공통 하단)에 <ins class="adsbygoogle"> 광고 단위를 넣으면 됩니다. README.md 참고. -->
+  <section class="monetize" aria-label="함께 보면 좋은 자료">
+    <div class="card promo">
+      <div class="promo-head">
+        <span class="promo-kicker">직장인 재테크·부업 자료</span>
+        <h2 class="card-title">📊 래피드 <b>AI 머니노트</b> 추천 자료</h2>
+      </div>
+      <!-- [수익화 확장 · 새 디지털 키트] 크몽·래피드에 ‘연말정산/절세 전용 키트’를 올리면
+           아래 <ul class="promo-list"> 맨 위에 <li><a class="promo-link" href="실제 판매 URL">…</a></li> 를 추가하세요.
+           각 탭 하단 .tab-cta 의 첫 번째 cta-card도 같은 상품으로 바꾸면 됩니다. -->
+      <ul class="promo-list">
+        <li>
+          <a class="promo-link" href="https://www.latpeed.com/products/BzIF7" target="_blank" rel="noopener">
+            <span class="promo-badge">추천</span>
+            <span class="promo-text"><b>N잡 부업 정산 &amp; 마진계산 올인원 엑셀 템플릿</b><span>부업 정산·세금 예비비까지 5개 시트로 정리 · 17,000원</span></span>
+            <span class="promo-arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li>
+          <a class="promo-link" href="https://www.latpeed.com/products/7Svqd" target="_blank" rel="noopener">
+            <span class="promo-badge alt">추천</span>
+            <span class="promo-text"><b>복붙해서 바로 쓰는 AI 프롬프트 실전 팩 100선</b><span>연말정산·재테크 정리에도 쓰는 프롬프트 100선 · 19,000원</span></span>
+            <span class="promo-arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li class="promo-more">
+          더 보기:
+          <a href="https://www.latpeed.com/products/JbeM_" target="_blank" rel="noopener">AI OGQ 이모티콘 가이드</a> ·
+          <a href="https://www.latpeed.com/products/GBCyq" target="_blank" rel="noopener">30일 마케팅 캘린더 키트</a> ·
+          <a href="https://www.latpeed.com/products/zVjfd" target="_blank" rel="noopener">포켓몬 카드 시세 수집 키트</a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card promo">
+      <div class="promo-head">
+        <span class="promo-kicker">연말정산·새해 준비</span>
+        <h2 class="card-title">🛒 함께 쓰면 좋은 용품</h2>
+      </div>
+      <ul class="promo-list">
+        <li>
+          <a class="promo-link" href="https://link.coupang.com/a/jGzgmhISZw" target="_blank" rel="noopener nofollow sponsored">
+            <span class="promo-badge alt">2027</span>
+            <span class="promo-text"><b>2027 인덱스 탁상 캘린더</b><span>새해 급여일·연말정산 일정을 한눈에 · 쿠팡에서 보기</span></span>
+            <span class="promo-arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+        <li>
+          <a class="promo-link" href="https://link.coupang.com/a/jGzh44Jw5Y" target="_blank" rel="noopener nofollow sponsored">
+            <span class="promo-badge alt">가정용</span>
+            <span class="promo-text"><b>2단 접이식 노트북 거치대</b><span>집에서 연말정산 서류·계산기 정리할 때 · 쿠팡에서 보기</span></span>
+            <span class="promo-arrow" aria-hidden="true">↗</span>
+          </a>
+        </li>
+      </ul>
+      <p class="disclosure">이 게시물은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+    </div>
+  </section>
+
+  <!-- ===================== 기준·출처 ===================== -->
+  <section class="card basis" id="basis" aria-labelledby="basis-title">
+    <h2 class="card-title" id="basis-title">계산 기준·출처 (기준일 2026년 12월 23일)</h2>
+    <div class="table-wrap">
+      <table class="basis-table">
+        <thead>
+          <tr><th scope="col">항목</th><th scope="col">2026년</th><th scope="col">2027년</th><th scope="col">상태</th><th scope="col">출처</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>국민연금 (근로자)</td><td>4.75% (전체 9.5%)</td><td><b>5.00%</b> (전체 10%)</td>
+            <td><span class="badge ok">확정</span></td>
+            <td>국민연금법 부칙 제4조(법률 제20903호) · 국민연금공단</td>
+          </tr>
+          <tr>
+            <td>국민연금 기준소득월액 상·하한</td><td>41만~659만원 (2026.7~2027.6)</td><td>2027.1~6 동일 · 7월분 미정</td>
+            <td><span class="badge ok">확정</span></td>
+            <td>보건복지부고시 제2026-31호</td>
+          </tr>
+          <tr>
+            <td>건강보험 (근로자)</td><td>3.595% (전체 7.19%)</td><td>3.595% <b>동결</b></td>
+            <td><span class="badge ok">확정</span></td>
+            <td>건강보험정책심의위원회 의결(2026.9.8)</td>
+          </tr>
+          <tr>
+            <td>장기요양 (건강보험료 대비)</td><td>13.14% (소득 대비 0.9448%)</td><td><b>13.90%</b> (0.9994%)</td>
+            <td><span class="badge dec">결정</span></td>
+            <td>장기요양위원회 의결(2026.10.30) · 시행령 개정 입법예고 단계</td>
+          </tr>
+          <tr>
+            <td>고용보험 실업급여 (근로자)</td><td>0.90%</td><td>0.90% <b>가정</b></td>
+            <td><span class="badge est">미확정</span></td>
+            <td>2.0% 인상 시행령 개정안 입법예고(2026.9) · 공포 전</td>
+          </tr>
+          <tr>
+            <td>근로소득 간이세액표</td><td>2026.2.27 개정표</td><td>미공표 → <b>2026년 표 적용</b></td>
+            <td><span class="badge est">추정</span></td>
+            <td>소득세법 시행령 별표 2 · 2027년 표는 2027년 2월 예정</td>
+          </tr>
+          <tr>
+            <td>비과세 식대</td><td>월 20만원</td><td>월 20만원 (변경 발표 없음)</td>
+            <td><span class="badge ok">현행 유지</span></td>
+            <td>소득세법 시행령 제17조 · 국세청 2026 연말정산 안내</td>
+          </tr>
+          <tr>
+            <td>소득세율·근로소득공제</td><td>6~45% 8구간 · 공제한도 2,000만원</td><td>동일 (변경 없음)</td>
+            <td><span class="badge ok">확정</span></td>
+            <td>소득세법 제55조·제47조 · 2027 시행 개정법(법률 제22151호)에 변경 없음</td>
+          </tr>
+          <tr>
+            <td>신용카드 등 소득공제</td><td>문턱 25% · 15/30/40/40% · 한도 자녀 수별</td><td>동일 (2028.12.31까지 적용)</td>
+            <td><span class="badge ok">확정</span></td>
+            <td>조세특례제한법 제126조의2 · 국세청 2026 개정세법</td>
+          </tr>
+          <tr>
+            <td>연금계좌·월세·의료비·기부금 세액공제</td><td>연금 15/12% · 월세 17/15% · 의료비 15% · 기부금 15/30%</td><td>동일 (청년 IRP 15%는 2027년부터)</td>
+            <td><span class="badge ok">확정</span></td>
+            <td>소득세법 제59조의3·제59조의4 · 조세특례제한법 제95조의2</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="hint basis-note">
+      계산 방식: 보험료는 원 단위에서 10원 미만 버림, 국민연금 기준소득월액은 천원 미만 버림. 월 소득세는 국세청 근로소득 간이세액표(2026.2.27 개정, 646개 구간 × 공제대상가족 1~11명)를 그대로 조회하고, 8~20세 자녀가 있으면 1명 20,830원·2명 45,830원·3명 이상은 2명 초과 1명당 33,330원을 뺍니다. 지방소득세는 소득세의 10%.
+      2027년 월 소득세는 2027년 간이세액표가 아직 공표되지 않아 2026년 표를 그대로 적용했어요(간이세액표는 연금보험료 공제를 총급여의 4.5% 기준으로 이미 반영하므로 국민연금 요율 인상만으로는 표가 바뀌지 않습니다). 2027년 7월부터의 국민연금 상·하한도 미정이라 2026.7 고시값을 그대로 썼습니다.
+    </p>
+    <details class="sources">
+      <summary>참고한 공식 자료 링크</summary>
+      <ul>
+        <li><a href="https://www.nhis.or.kr/nhis/etc/20251204_banner_pop01.do" target="_blank" rel="noopener">국민건강보험공단 — 2026년도 보험료율 인상 안내 (7.19% · 장기요양 0.9448%)</a></li>
+        <li><a href="https://www.4insure.or.kr/pbiz/ntcn/inscSmlCalcView.do" target="_blank" rel="noopener">4대사회보험 정보연계센터 — 2026년 4대보험료 모의계산</a></li>
+        <li><a href="https://www.nps.or.kr/pnsinfo/ntpsklg/getOHAF0097M0.do" target="_blank" rel="noopener">국민연금공단 — 4대 보험료율 안내 (2026.1 기준)</a></li>
+        <li><a href="https://www.yna.co.kr/view/AKR20260908089851530" target="_blank" rel="noopener">연합뉴스(2026.9.8) — 2027년 건강보험료율 7.19% 동결</a></li>
+        <li><a href="https://www.law.go.kr/LSW/flDownload.do?flSeq=169798151" target="_blank" rel="noopener">국가법령정보센터 — 소득세법 시행령 [별표 2] 근로소득 간이세액표 (2026.2.27 개정)</a></li>
+        <li><a href="https://nts.go.kr/nts/na/ntt/selectNttInfo.do?mi=2201&amp;nttSn=1356780" target="_blank" rel="noopener">국세청(2026.12.16) — 2026년 귀속 연말정산 달라지는 세금혜택</a></li>
+        <li><a href="https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=239025&amp;mi=6645" target="_blank" rel="noopener">국세청 — 연말정산 종합 안내 (월세액 세액공제 등)</a></li>
+        <li><a href="https://www.law.go.kr/LSW/lsRvsRsnListP.do?lsId=001565" target="_blank" rel="noopener">국가법령정보센터 — 소득세법 일부개정법률(법률 제22151호, 2026.12.22, 2027.1.1 시행)</a></li>
+      </ul>
+    </details>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <!-- [수익화 확장 · AdSense] 승인 후 이 자리(푸터 위)에도 광고 단위를 하나 더 둘 수 있습니다. -->
+  <div class="wrap">
+    <p class="foot-disclaimer"><b>참고용 계산기입니다.</b> 실제 급여명세서·연말정산 결과는 회사의 급여 계산과 국세청 홈택스(연말정산 간소화 서비스) 기준이에요. 부양가족 요건, 회사별 상여·수당·비과세 처리, 4대보험 신고 기준소득월액, 각종 공제 증빙에 따라 금액이 달라질 수 있습니다.</p>
+    <p>2026년 확정 요율 + 2027년 확정·결정·예정 요율(미정 항목은 2026년 값 유지) 기준 · 기준일 2026.12.23 · 모든 계산은 브라우저에서만 처리하며 입력값을 서버로 전송하거나 저장하지 않습니다.</p>
+    <p>이 페이지의 쿠팡 링크는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+  </div>
+</footer>
+
+<noscript>
+  <div class="wrap"><div class="card" style="margin:20px 0"><h2>자바스크립트가 필요해요</h2><p>이 계산기는 브라우저의 자바스크립트로만 계산해요. 브라우저 설정에서 자바스크립트를 켜고 다시 열어 주세요.</p></div></div>
+</noscript>
+</body>
+</html>
