@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://foreverha13-hub.github.io/salary-tax-calc/sitemap.xml
