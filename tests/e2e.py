@@ -31,6 +31,7 @@ LATPEED_OK = {
     "https://www.latpeed.com/products/JbeM_",
     "https://www.latpeed.com/products/GBCyq",
     "https://www.latpeed.com/products/zVjfd",
+    "https://www.latpeed.com/products/sublb",
 }
 COUPANG_OK = {
     "https://link.coupang.com/a/jGzgmhISZw",

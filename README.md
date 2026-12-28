@@ -113,9 +113,10 @@ PYTHONPATH=/workspace/.pylib python3 tests/e2e.py
 
 ## 수익화 연동 (검증된 링크만 사용)
 
-### 래피드 「AI 머니노트」 — 판매 중 상품 (2026-12-23 확인)
+### 래피드 「AI 머니노트」 — 판매 중 상품 (2026-12-23 확인 · 2026-12-28 10호 추가)
 | 상품 | 가격 | 링크 | 배치 |
 |---|---|---|---|
+| 2026 연말정산 2027 실수령액 엑셀 키트 (10호) | 19,000원 | https://www.latpeed.com/products/sublb | `#kit10-card` 키트 카드 · 공통 추천 1번 |
 | N잡 부업 정산 & 마진계산 올인원 엑셀 템플릿 (3호) | 17,000원 | https://www.latpeed.com/products/BzIF7 | 공통 추천 1번 · 탭 1·3 하단 CTA |
 | 복붙해서 바로 쓰는 AI 프롬프트 실전 팩 100선 (2호) | 19,000원 | https://www.latpeed.com/products/7Svqd | 공통 추천 2번 · 탭 2 하단 CTA |
 | AI OGQ 이모티콘 제작부터 심사 통과 실전 가이드 (1호) | 15,000원 | https://www.latpeed.com/products/JbeM_ | 공통 「더 보기」 |
@@ -139,8 +140,10 @@ PYTHONPATH=/workspace/.pylib python3 tests/e2e.py
    - 광고 단위 자리(HTML 주석 `[수익화 확장 · Google AdSense]`로 표시해 둠): (1) 결과 아래 공통 추천 섹션 바로 위 (2) 푸터 위. 그 자리에 `<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-…" data-ad-slot="…" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle = window.adsbygoogle || []).push({});</script>` 삽입.
    - AdSense 심사 중에는 광고 코드를 넣지 않은 현재 상태(깨짐·경고 없음)를 유지하고, 승인 후 `.monetize` 섹션과 함께 배치하면 됩니다.
    - 승인 후 `tests/e2e.py`의 "광고 스크립트 없음 · 외부 요청 0건" 검사는 그대로 두지 말고 광고 도메인 허용으로 조정하세요.
-2. **직장인 연말정산/절세 전용 디지털 키트 (크몽·래피드 신규 상품)**
-   - 상품을 만든 뒤 `index.html`의 `<!-- [수익화 확장 · 새 디지털 키트] -->` 주석 위치인 공통 추천 `.promo-list` 맨 위에 `<li><a class="promo-link" href="<실제 판매 URL>">…</a></li>`를 추가합니다.
+2. **직장인 연말정산/절세 전용 디지털 키트 (크몽·래피드 신규 상품)** — 2026-12-28 10호 출시
+   - **10호 「2026 연말정산 2027 실수령액 엑셀 키트」** (19,000원): 래피드 판매 중 `https://www.latpeed.com/products/sublb` → `index.html`의 `#kit10-card`("지금 바로 받기 (래피드)")와 공통 추천 `.promo-list` 맨 위에 연동. `tests/e2e.py`·`tests/verify_live.py`의 `LATPEED_OK`에도 추가.
+   - 크몽에는 같은 상품을 승인 요청 제출(`#1006592`, 승인 대기, 영업일 7일 이내)했고, **승인되어 판매가 시작되면** `#kit10-card`의 `.kit-note`에 크몽 서비스 URL을 병행 표기합니다(현재는 승인 전이라 링크하지 않음).
+   - 다음 새 키트도 같은 방식(공통 추천 `.promo-list` 맨 위 + 전용 카드 + `LATPEED_OK` 갱신)으로 연동합니다.
    - 각 탭 하단 `.tab-cta`의 첫 번째 `.cta-card`(래피드) href·제목·가격을 새 상품으로 바꾸면 탭별 CTA도 함께 갱신됩니다.
    - 실제 판매 중인 링크만 사용하고, 링크를 바꾸면 `tests/e2e.py`의 `LATPEED_OK`도 함께 갱신하세요.
 3. **기타 확장 자리**
