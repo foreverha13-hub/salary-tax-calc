@@ -33,6 +33,9 @@ LATPEED_OK = {
     "https://www.latpeed.com/products/zVjfd",
     "https://www.latpeed.com/products/sublb",
 }
+KMONG_OK = {
+    "https://kmong.com/gig/984032",
+}
 COUPANG_OK = {
     "https://link.coupang.com/a/jGzgmhISZw",
     "https://link.coupang.com/a/jGzh44Jw5Y",
@@ -354,14 +357,18 @@ def main():
         links = page.evaluate("() => Array.from(document.querySelectorAll('a[href]')).map(a => ({href: a.getAttribute('href'), rel: a.rel || '', target: a.target || '', text: (a.innerText||'').trim().slice(0,40)}))")
         coupang = [l for l in links if "link.coupang.com" in l["href"]]
         latpeed = [l for l in links if "latpeed.com" in l["href"]]
+        kmong = [l for l in links if "kmong.com" in l["href"]]
         print("   latpeed hrefs:", [repr(l["href"]) for l in latpeed])
-        other_ext = [l for l in links if l["href"].startswith("http") and "coupang" not in l["href"] and "latpeed" not in l["href"]]
+        other_ext = [l for l in links if l["href"].startswith("http") and "coupang" not in l["href"] and "latpeed" not in l["href"] and "kmong" not in l["href"]]
         check(f"쿠팡 파트너스 링크 {len(coupang)}개 모두 검증된 정식 링크", len(coupang) >= 4 and all(l["href"] in COUPANG_OK for l in coupang),
               [l["href"] for l in coupang])
         check("쿠팡 링크 rel에 sponsored·noopener 포함", all("sponsored" in l["rel"] and "noopener" in l["rel"] for l in coupang), [l["rel"] for l in coupang])
         check(f"래피드 링크 {len(latpeed)}개 모두 판매 중 상품 링크", len(latpeed) >= 5 and all(l["href"] in LATPEED_OK for l in latpeed),
               [l["href"] for l in latpeed])
-        check("모든 상품 링크 새 창(target=_blank)", all(l["target"] == "_blank" for l in coupang + latpeed))
+        check(f"크몽 링크 {len(kmong)}개 모두 판매 중 맞춤 제작(#984032 · 첫 주문 29,000원~) · 새 창",
+              len(kmong) == 1 and kmong[0]["href"] in KMONG_OK and kmong[0]["target"] == "_blank" and "29,000원" in page.inner_text("a[href='https://kmong.com/gig/984032']"),
+              [(l["href"], l["text"]) for l in kmong])
+        check("모든 상품 링크 새 창(target=_blank)", all(l["target"] == "_blank" for l in coupang + latpeed + kmong))
         disc_count = page.evaluate("(t) => Array.from(document.querySelectorAll('.disclosure, .site-foot')).filter(e => e.innerText.includes(t)).length", DISCLOSURE)
         disc_visible = page.evaluate("(t) => { const els = Array.from(document.querySelectorAll('.disclosure')); return els.filter(e => e.offsetParent !== null && e.innerText.includes(t)).length; }", DISCLOSURE)
         check("대가성 문구가 활성 탭 화면에 보이는 곳(CTA)에 표시", disc_visible >= 1, disc_visible)

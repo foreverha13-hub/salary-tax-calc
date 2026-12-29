@@ -431,6 +431,7 @@ details.reverse > summary::-webkit-details-marker { display: none; }
 .promo-link:hover { border-color: var(--blue); background: var(--blue-soft); }
 .promo-badge { flex: none; font-size: 10.5px; font-weight: 800; color: #fff; background: var(--blue); padding: 3px 7px; border-radius: 6px; }
 .promo-badge.alt { background: var(--navy); }
+.promo-badge.km { background: #FF5A36; }
 .promo-text { min-width: 0; flex: 1; }
 .promo-text b { display: block; font-size: 13.5px; font-weight: 800; color: var(--navy); }
 .promo-text span { display: block; font-size: 12px; color: var(--muted); }
