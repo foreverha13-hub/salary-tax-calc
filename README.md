@@ -88,7 +88,7 @@ python3 verify_calc.py
 - 카드 25% 문턱 전·후: 문턱 정확히(5,000만·1,250만) → 0원, 초과 50만원을 신용 75,000 / 체크 150,000 / 전통시장·대중교통 200,000, 국세청 사례(6,800만) 구조 일치.
 - 연말정산 대표 4개 시나리오, 역산 왕복(2,500,000 / 3,000,000 / 3,500,000 / 4,500,000 / 6,000,000원 → 필요 연봉 → 역검산 오차 1만원 미만).
 
-### 2) Playwright(Chromium) E2E — `tests/e2e.py` (70개 확인 항목)
+### 2) Playwright(Chromium) E2E — `tests/e2e.py` (73개 확인 항목)
 로컬 정적 서버(`http.server`)를 띄워 **모바일 390×844 · 데스크톱 1280×800**에서 검증합니다.
 
 ```bash
@@ -123,9 +123,10 @@ PYTHONPATH=/workspace/.pylib python3 tests/e2e.py
 | 1인 사업자 인스타 블로그 30일 마케팅 캘린더 키트 (4호) | 16,000원 | https://www.latpeed.com/products/GBCyq | 공통 「더 보기」 |
 | 포켓몬 카드 시세 비교 수집 체크리스트 엑셀 키트 (5호) | 18,000원 | https://www.latpeed.com/products/zVjfd | 공통 「더 보기」 |
 
-### 크몽 판매 중 — 맞춤 제작 1호 (2026-12-29 추가)
+### 크몽 판매 중 — 맞춤 제작 1호(2026-12-29) · 10호 키트(2026-12-30 추가)
 | 상품 | 가격 | 링크 | 배치 |
 |---|---|---|---|
+| 2026 연말정산 2027 실수령액 엑셀 키트 (10호 #1006592) | 19,000원 | https://kmong.com/gig/1006592 | `#kit10-card` 래피드 옆 병행 버튼(`.kit-cta-alt`) |
 | 엑셀·구글시트 자동화 대시보드 수식 매크로 제작 (맞춤 1호 #984032) | 첫 주문 29,000원~ | https://kmong.com/gig/984032 | 공통 추천 `.promo-list` |
 
 - 크몽 `#935202`·`#936313`·`#938053`은 2026-12-29 인하(12,000원·11,000원·13,000원)됐지만 이 웹앱에는 크몽 링크가 없고, 래피드 같은 상품 가격은 기존 그대로(15,000원·19,000원·17,000원)입니다.
@@ -150,7 +151,7 @@ PYTHONPATH=/workspace/.pylib python3 tests/e2e.py
    - 승인 후 `tests/e2e.py`의 "광고 스크립트 없음 · 외부 요청 0건" 검사는 그대로 두지 말고 광고 도메인 허용으로 조정하세요.
 2. **직장인 연말정산/절세 전용 디지털 키트 (크몽·래피드 신규 상품)** — 2026-12-28 10호 출시
    - **10호 「2026 연말정산 2027 실수령액 엑셀 키트」** (19,000원): 래피드 판매 중 `https://www.latpeed.com/products/sublb` → `index.html`의 `#kit10-card`("지금 바로 받기 (래피드)")와 공통 추천 `.promo-list` 맨 위에 연동. `tests/e2e.py`·`tests/verify_live.py`의 `LATPEED_OK`에도 추가.
-   - 크몽에는 같은 상품을 승인 요청 제출(`#1006592`, 승인 대기, 영업일 7일 이내)했고, **승인되어 판매가 시작되면** `#kit10-card`의 `.kit-note`에 크몽 서비스 URL을 병행 표기합니다(현재는 승인 전이라 링크하지 않음).
+   - 크몽에도 같은 상품이 2026-12-30 판매 승인(`#1006592`, 19,000원)되어 `#kit10-card`의 `.kit-price-row`에 래피드 버튼과 나란히 크몽 병행 버튼(`a.kit-cta-alt`, 주황 `#FF5A36`)을 추가했습니다. `tests/e2e.py`·`tests/verify_live.py`의 `KMONG_OK`에도 `#1006592`를 추가했습니다.
    - 다음 새 키트도 같은 방식(공통 추천 `.promo-list` 맨 위 + 전용 카드 + `LATPEED_OK` 갱신)으로 연동합니다.
    - 각 탭 하단 `.tab-cta`의 첫 번째 `.cta-card`(래피드) href·제목·가격을 새 상품으로 바꾸면 탭별 CTA도 함께 갱신됩니다.
    - 실제 판매 중인 링크만 사용하고, 링크를 바꾸면 `tests/e2e.py`의 `LATPEED_OK`도 함께 갱신하세요.
@@ -171,7 +172,7 @@ salary-tax-webapp/
 ├─ verify_calc.py             # Python 독립 검산 (72확인 → tests/expected.json)
 ├─ tests/
 │  ├─ expected.json           # verify_calc.py 기대값
-│  └─ e2e.py                  # Playwright(Chromium) E2E (70확인 + 스크린샷)
+│  └─ e2e.py                  # Playwright(Chromium) E2E (73확인 + 스크린샷)
 ├─ preview/                   # 스크린샷 (mobile_tab1/2/3, desktop_tab1/2/3)
 ├─ .nojekyll                  # GitHub Pages Jekyll 처리 생략
 ├─ .gitignore

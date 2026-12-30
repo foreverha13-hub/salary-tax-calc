@@ -35,6 +35,7 @@ LATPEED_OK = {
 }
 KMONG_OK = {
     "https://kmong.com/gig/984032",
+    "https://kmong.com/gig/1006592",
 }
 COUPANG_OK = {
     "https://link.coupang.com/a/jGzgmhISZw",
@@ -365,9 +366,21 @@ def main():
         check("쿠팡 링크 rel에 sponsored·noopener 포함", all("sponsored" in l["rel"] and "noopener" in l["rel"] for l in coupang), [l["rel"] for l in coupang])
         check(f"래피드 링크 {len(latpeed)}개 모두 판매 중 상품 링크", len(latpeed) >= 5 and all(l["href"] in LATPEED_OK for l in latpeed),
               [l["href"] for l in latpeed])
-        check(f"크몽 링크 {len(kmong)}개 모두 판매 중 맞춤 제작(#984032 · 첫 주문 29,000원~) · 새 창",
-              len(kmong) == 1 and kmong[0]["href"] in KMONG_OK and kmong[0]["target"] == "_blank" and "29,000원" in page.inner_text("a[href='https://kmong.com/gig/984032']"),
+        check(f"크몽 링크 {len(kmong)}개 모두 판매 중(맞춤 제작 #984032 · 10호 키트 #1006592) · 새 창",
+              len(kmong) == 2 and {l["href"] for l in kmong} == KMONG_OK and all(l["target"] == "_blank" for l in kmong)
+              and "29,000원" in page.inner_text("a[href='https://kmong.com/gig/984032']"),
               [(l["href"], l["text"]) for l in kmong])
+        kit_html = page.inner_text("#kit10-card")
+        kit_km = page.locator("#kit10-card a[href='https://kmong.com/gig/1006592']")
+        kit_lp = page.locator("#kit10-card a[href='https://www.latpeed.com/products/sublb']")
+        check("#kit10-card: 10호 키트 19,000원 · 래피드·크몽 병행 버튼 2개",
+              "2026 연말정산 2027 실수령액 엑셀 키트" in kit_html and "19,000원" in kit_html
+              and "크몽" in kit_html and kit_km.count() == 1 and kit_lp.count() == 1
+              and kit_km.get_attribute("target") == "_blank" and "19,000원" in kit_km.inner_text()
+              and "승인 대기" not in kit_html, kit_html[:220])
+        kit_km_box = kit_km.bounding_box()
+        check("#kit10-card 크몽 병행 버튼이 화면 밖으로 넘치지 않음",
+              kit_km_box is not None and kit_km_box["x"] >= 0 and kit_km_box["x"] + kit_km_box["width"] <= 390 + 1, kit_km_box)
         check("모든 상품 링크 새 창(target=_blank)", all(l["target"] == "_blank" for l in coupang + latpeed + kmong))
         disc_count = page.evaluate("(t) => Array.from(document.querySelectorAll('.disclosure, .site-foot')).filter(e => e.innerText.includes(t)).length", DISCLOSURE)
         disc_visible = page.evaluate("(t) => { const els = Array.from(document.querySelectorAll('.disclosure')); return els.filter(e => e.offsetParent !== null && e.innerText.includes(t)).length; }", DISCLOSURE)
